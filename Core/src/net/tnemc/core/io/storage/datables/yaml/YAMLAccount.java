@@ -57,17 +57,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class YAMLAccount implements Datable<Account> {
 
-  /**
-   * When each account file was last saved, captured before loading (loading rewrites files).
-   * Used to tell which of several copies of an account was the one in use.
-   */
+  // file times from before load (load rewrites files), the towny repair uses them to find the copy in use
   private static final Map<String, Long> LAST_SAVED = new ConcurrentHashMap<>();
 
-  /**
-   * @param identifier The account identifier.
-   *
-   * @return When the account's file was last saved before this startup, if known.
-   */
   public static Optional<Long> lastSaved(final String identifier) {
 
     return Optional.ofNullable(LAST_SAVED.get(identifier.toLowerCase(Locale.ROOT)));
@@ -255,14 +247,14 @@ public class YAMLAccount implements Datable<Account> {
           final String type = yaml.getString("Info.Type");
 
           //create our account from the type
+          // skipDB, we just read it. saving it back made one async task per account and ~2k files hit the hosts thread cap
           final AccountAPIResponse response = TNECore.eco().account().createAccount(identifier,
                                                                                     yaml.getString("Info.Name"),
                                                                                     !(type.equalsIgnoreCase("player") ||
-                                                                                      type.equalsIgnoreCase("bedrock")));
+                                                                                      type.equalsIgnoreCase("bedrock")), true);
           if(response.getAccount().isPresent() && !response.getAccount().get().getIdentifier().toString().equalsIgnoreCase(identifier)) {
 
-            //This file resolved to a different, already loaded account. Loading it would replace
-            //that account's balance with this file's, so leave it alone.
+            // points at an account thats already loaded, dont overwrite its balance with this file
             PluginCore.log().error("Account file " + identifier + " (" + yaml.getString("Info.Name") + ") maps to existing account "
                                    + response.getAccount().get().getIdentifier() + ". Skipping it, the file was not changed.", DebugLevel.OFF);
             return Optional.empty();

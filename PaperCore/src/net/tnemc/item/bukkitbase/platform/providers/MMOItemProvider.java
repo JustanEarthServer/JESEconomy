@@ -24,17 +24,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.lang.reflect.Method;
 
-/**
- * Patched copy of the TNIL MMOItemProvider bundled through TNPC. It overrides the bundled class
- * when the jar is shaded.
- * <p>
- * The bundled class calls MMOItems directly, so every inventory check throws
- * NoClassDefFoundError on servers without MMOItems. This version looks MMOItems up by reflection
- * and simply reports "not an MMOItem" when the plugin is missing.
- *
- * @author ciel0beats
- * @since 0.1.5.0
- */
+// overrides the bundled one, that calls MMOItems directly and spams NoClassDefFoundError when its not installed
 public class MMOItemProvider implements ItemProvider<ItemStack> {
 
   private static volatile boolean resolved = false;

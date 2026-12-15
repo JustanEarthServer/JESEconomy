@@ -33,7 +33,7 @@ public class TownyHandler {
     TNECore.eco().account().addAccountType(TownAccount.class, new TownCheck().check());
     TNECore.eco().account().addAccountType(NationAccount.class, new NationCheck().check());
 
-    //Account names like "town-Name" always belong to the town/nation that has that name right now.
+    // town-Name always means the town that has that name right now, never some dead one
     TNECore.eco().account().addNameResolver(TownAccount::currentTown);
     TNECore.eco().account().addNameResolver(NationAccount::currentNation);
   }

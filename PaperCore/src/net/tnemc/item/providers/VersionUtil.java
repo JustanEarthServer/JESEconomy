@@ -22,16 +22,7 @@ import com.vdurmont.semver4j.Semver;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Patched copy of the TNIL VersionUtil bundled through TNPC. It overrides the bundled class when
- * the jar is shaded.
- * <p>
- * Since 26.1, Paper reports versions like "26.2.build.2633", which semver4j rejects. The server
- * version is reduced to its leading numeric part ("26.2") before comparing.
- *
- * @author ciel0beats
- * @since 0.1.5.0
- */
+// overrides the bundled one, semver4j chokes on paper versions like 26.2.build.2633
 public class VersionUtil {
 
   private static final Pattern RELEASE = Pattern.compile("^\\d+(\\.\\d+){0,2}");

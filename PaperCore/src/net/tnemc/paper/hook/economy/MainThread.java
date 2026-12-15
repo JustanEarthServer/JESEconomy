@@ -24,17 +24,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
-/**
- * Runs balance changes on the main server thread.
- * <p>
- * Item currencies live in player inventories. If another plugin changes a balance from a
- * background thread, the balance is read on that thread and the items are changed afterwards, so
- * a player moving coins at the same moment could end up with extra items. Running the whole change
- * on the main thread keeps the read and the change together.
- *
- * @author ciel0beats
- * @since 0.1.5.3
- */
+// item gold lives in inventories, a change from another thread reads the inv and edits it later so moving coins in between could dupe
 public final class MainThread {
 
   private static final long TIMEOUT_SECONDS = 10;
@@ -42,14 +32,6 @@ public final class MainThread {
   private MainThread() {
   }
 
-  /**
-   * Runs the action on the main thread and waits for the result. Already on the main thread, it
-   * simply runs it.
-   *
-   * @param action   The balance change to run.
-   * @param fallback Returned when the main thread doesn't run the action in time. In that case
-   *                 the action is cancelled and nothing is changed.
-   */
   public static <T> T call(final Supplier<T> action, final Supplier<T> fallback) {
 
     if(Bukkit.isPrimaryThread()) {
@@ -61,7 +43,7 @@ public final class MainThread {
       return future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
     } catch(final Exception e) {
 
-      //Only give up if it never started, otherwise wait for the change that is in progress.
+      // only give up if it never started, otherwise wait for it
       if(future.cancel(false)) {
         return fallback.get();
       }

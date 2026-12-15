@@ -109,12 +109,12 @@ public class PlayerInteractHandler {
 
       if(value.signum() <= 0) return response;
 
-      //This is a note claim, so stop the item from being used/placed as well.
+      // cancel it too so the note doesnt get placed or used
       response.setCancelled(true);
 
       final AbstractItemStack<Object> note = curObj.get().getNote().get().stack(currency, region, value);
 
-      //Take the note before crediting anything. If it can't be removed, nothing is paid out.
+      // take the note before paying, paying first and then failing to remove it was the note dupe
       if(PluginCore.server().calculations().removeItem(note, provider.identifier()) != 0) {
         provider.message(new MessageData("Messages.Note.Failed"));
         return response;
@@ -154,10 +154,7 @@ public class PlayerInteractHandler {
     return response;
   }
 
-  /**
-   * Gives a note back to the player after a claim that didn't go through. Anything that doesn't
-   * fit is dropped at the player's feet.
-   */
+  // claim failed so give the note back, drops it if their inv is full
   private void refundNote(final AbstractItemStack<Object> note, final PlayerProvider provider) {
 
     final Collection<AbstractItemStack<Object>> left = PluginCore.server().calculations().giveItems(Collections.singletonList(note), provider.identifier());

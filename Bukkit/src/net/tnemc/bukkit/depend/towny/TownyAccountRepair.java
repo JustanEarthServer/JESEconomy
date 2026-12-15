@@ -49,21 +49,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * One-time repair for Towny bank accounts that ended up with several copies.
- * <p>
- * Older builds matched town/nation accounts by name, so the same town could get several account
- * files (one per old id, one per town that fell and was refounded with that name). On startup they
- * all loaded into the same account and whichever loaded last replaced the balance.
- * <p>
- * For every town and nation that exists in Towny, the copy that was saved most recently is the one
- * that was actually in use. Its balance is moved to the town's real Towny UUID. All other copies
- * are moved to accounts-archive/ (never deleted outright) and listed in a report. Accounts of towns
- * that no longer exist are left untouched.
- *
- * @author ciel0beats
- * @since 0.1.5.4
- */
+// one time cleanup for towns/nations that ended up with a few bank files. the old ones got loaded
+// over the real one on restart and wiped the bank. dead towns are left alone
 public final class TownyAccountRepair {
 
   private static final String MARKER = "towny-account-repair.done";
@@ -71,9 +58,6 @@ public final class TownyAccountRepair {
   private TownyAccountRepair() {
   }
 
-  /**
-   * Runs the repair unless it already ran on this server.
-   */
   public static void runOnce() {
 
     final File directory = PluginCore.directory();
@@ -91,12 +75,11 @@ public final class TownyAccountRepair {
     }
 
     if(towns.isEmpty()) {
-      //Towny hasn't loaded its towns yet. Don't mark the repair as done, try again next startup.
+      // towny didnt load its towns yet, dont write the marker so it tries again next boot
       PluginCore.log().error("Towny account repair skipped, Towny has no towns loaded.", DebugLevel.OFF);
       return;
     }
 
-    //Group every non-player account by name before changing anything.
     final Map<String, List<Account>> byName = new HashMap<>();
     for(final Account account : new ArrayList<>(TNECore.eco().account().getAccounts().values())) {
 
@@ -144,8 +127,7 @@ public final class TownyAccountRepair {
     if(copies.isEmpty()) return false;
     if(copies.size() == 1 && copies.get(0).getIdentifier().equals(target)) return false;
 
-    //The copy that was in use is the one saved most recently. Ties: prefer the Towny UUID, then the
-    //larger balance.
+    // the copy that got saved last is the one towny was actually using
     final Account live = copies.stream().max(Comparator
             .comparingLong((Account a)->YAMLAccount.lastSaved(a.getIdentifier().toString()).orElse(0L))
             .thenComparing((Account a)->a.getIdentifier().equals(target))
@@ -195,11 +177,7 @@ public final class TownyAccountRepair {
     return true;
   }
 
-  /**
-   * Copies an account's file to accounts-archive/ so it can be restored by hand.
-   *
-   * @return True if the file was archived, or there was no file to archive.
-   */
+  // copy, never just delete. if something went wrong we can still put the old file back by hand
   private static boolean archive(final String id) {
 
     final File source = new File(PluginCore.directory(), "accounts/" + id + ".yml");

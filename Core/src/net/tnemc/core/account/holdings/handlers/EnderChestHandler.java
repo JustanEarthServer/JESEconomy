@@ -55,11 +55,7 @@ public class EnderChestHandler implements HoldingsHandler {
     return EconomyManager.E_CHEST;
   }
 
-  /**
-   * This handler stores its own wallet entry in setHoldings, after reading the previous value for
-   * the offline change ledger. If CurrencyType stored it first, every offline change would be
-   * recorded as zero and be lost when the player joins.
-   */
+  // we save the wallet ourselves in setHoldings. if CurrencyType saved it first the offline diff was always 0 and shop sales got lost
   @Override
   public boolean database() {
 
@@ -100,7 +96,7 @@ public class EnderChestHandler implements HoldingsHandler {
 
     if(account.isPlayer() && !PluginCore.server().online(account.getIdentifier().toString())) {
 
-      //Offline: remember the change so it can be applied to the real items on join.
+      // offline, remember the diff so its added to their items on join
       final BigDecimal previous = account.getWallet().getHoldings(region, currency.getUid(), identifier())
               .map(HoldingsEntry::getAmount).orElse(BigDecimal.ZERO);
       OfflineItemLedger.record(account.getIdentifier(), region, currency.getUid(), identifier(), amount.subtract(previous));

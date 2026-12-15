@@ -26,13 +26,7 @@ import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 
 import java.util.Optional;
 
-/**
- * Command source that messages through Paper's native Adventure support. Replaces PaperCMDSource,
- * which goes through adventure-platform-bukkit and breaks on Adventure 5.
- *
- * @author ciel0beats
- * @since 0.1.4.0
- */
+// PaperCMDSource goes through adventure-platform-bukkit which breaks on adventure 5
 public class PaperCommandSource extends CmdSource<BukkitCommandActor> {
 
   private final PlayerProvider provider;

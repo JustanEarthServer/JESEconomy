@@ -36,12 +36,7 @@ import java.util.UUID;
  */
 public class NationAccount extends NonPlayerAccount {
 
-  /**
-   * The identifier passed in is always kept. Nation accounts used to replace it with the UUID of
-   * whichever nation currently has this name, which made every account file with the same name
-   * load into the same account and overwrite each other's balance. Name based lookups are resolved
-   * to the current nation's UUID before the account is created instead, see {@link TownyHandler}.
-   */
+  // keep the id we got. swapping it for whatever nation has this name now merged every old copy into one on load
   public NationAccount(final UUID identifier, final String name) {
 
     super(identifier, name);
@@ -60,13 +55,6 @@ public class NationAccount extends NonPlayerAccount {
     return "nation";
   }
 
-  /**
-   * Finds the UUID of the nation that currently exists in Towny with this account name.
-   *
-   * @param name The account name, e.g. "nation-Asia".
-   *
-   * @return The nation's UUID, or empty if no such nation exists right now.
-   */
   public static Optional<UUID> currentNation(final String name) {
 
     try {
@@ -80,7 +68,7 @@ public class NationAccount extends NonPlayerAccount {
       return (nation == null)? Optional.empty() : Optional.of(nation.getUUID());
     } catch(final Throwable ignore) {
 
-      //Towny isn't enabled yet, or something went wrong enabling it.
+      // towny not up yet
       return Optional.empty();
     }
   }

@@ -131,8 +131,7 @@ public class PaperPlugin {
       Bukkit.getPluginManager().registerEvents(new PluginEnableListener(), plugin);
     }
 
-    //One-time repair of duplicated Towny bank accounts. Runs on the first tick, after every plugin
-    //(Towny included) has enabled and loaded its data.
+    // first tick, towny has its towns loaded by then
     if(Bukkit.getPluginManager().getPlugin("Towny") != null) {
       Bukkit.getScheduler().runTask(plugin, ()->{
         try {

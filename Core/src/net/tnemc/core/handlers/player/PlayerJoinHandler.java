@@ -196,9 +196,7 @@ public class PlayerJoinHandler {
                 final boolean inventory = entry.getHandler().equals(EconomyManager.INVENTORY_ONLY);
                 if(inventory || entry.getHandler().equals(EconomyManager.E_CHEST)) {
 
-                  //Use the items the player actually has, plus anything that changed while they
-                  //were offline. The stored wallet value can be older than the saved inventory if
-                  //the server didn't shut down cleanly, and trusting it would recreate items.
+                  // what they actually hold + offline changes. after a crash the saved wallet can be older than their inv
                   final BigDecimal actual = TNECore.instance().itemCalculations().calculateHoldings(
                           new CalculationData<>(itemCurrency, provider.inventory().getInventory(!inventory), id));
 

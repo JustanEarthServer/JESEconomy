@@ -55,6 +55,7 @@ import net.tnemc.plugincore.core.io.storage.engine.sql.PostgreSQL;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * TNEStorageProvider
@@ -66,6 +67,7 @@ public class TNEStorageProvider implements StorageProvider {
 
   private StorageEngine engine;
   private StorageConnector<?> connector;
+  private final AtomicBoolean saving = new AtomicBoolean(false);
 
   @Override
   public void initialize(final String engine) {
@@ -195,18 +197,29 @@ public class TNEStorageProvider implements StorageProvider {
   @Override
   public void storeAll() {
 
+    // one full save at a time. a second one started while the first is still writing just waits on the same files
+    if(!saving.compareAndSet(false, true)) {
+      PluginCore.log().inform("Skipping save, the previous one is still running.");
+      return;
+    }
+
     final Optional<Datable<?>> data = Optional.ofNullable(engine.datables().get(Account.class));
-
-    //Our account storeAll requires no identifier, so we set it to null
-    data.ifPresent(datable->PluginCore.server().scheduler()
-            .createDelayedTask(()->datable.storeAll(connector, null), new ChoreTime(0), ChoreExecution.SECONDARY));
-
-
     final Optional<Datable<?>> receiptData = Optional.ofNullable(engine.datables().get(Receipt.class));
 
     //Our account storeAll requires no identifier, so we set it to null
-    receiptData.ifPresent(datable->PluginCore.server().scheduler()
-            .createDelayedTask(()->datable.storeAll(connector, null), new ChoreTime(0), ChoreExecution.SECONDARY));
+    try {
+      PluginCore.server().scheduler().createDelayedTask(()->{
+        try {
+          data.ifPresent(datable->datable.storeAll(connector, null));
+          receiptData.ifPresent(datable->datable.storeAll(connector, null));
+        } finally {
+          saving.set(false);
+        }
+      }, new ChoreTime(0), ChoreExecution.SECONDARY);
+    } catch(final RuntimeException e) {
+      saving.set(false);
+      throw e;
+    }
   }
 
   @Override

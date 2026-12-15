@@ -438,10 +438,11 @@ public abstract class TNECore extends PluginEngine {
     //Set up the auto saver if enabled.
     if(DataConfig.yaml().getBoolean("Data.AutoSaver.Enabled")) {
 
+      // first run waits a full interval, at boot nothing changed yet and it was fighting the load over the same files
       this.autoSaver = PluginCore.server().scheduler().createRepeatingTask(()->{
                                                                               PluginCore.log().inform("Running AutoSaver.");
                                                                               storage.storeAll();
-                                                                           }, new ChoreTime(0),
+                                                                           }, new ChoreTime(DataConfig.yaml().getInt("Data.AutoSaver.Interval"), TimeUnit.SECONDS),
                                                                            new ChoreTime(DataConfig.yaml().getInt("Data.AutoSaver.Interval"), TimeUnit.SECONDS),
                                                                            ChoreExecution.SECONDARY);
     }

@@ -36,13 +36,7 @@ import java.util.UUID;
  */
 public class TownAccount extends NonPlayerAccount {
 
-  /**
-   * The identifier passed in is always kept. Town accounts used to replace it with the UUID of
-   * whichever town currently has this name, which made every account file with the same name
-   * (old copies, towns that fell and were refounded) load into the same account and overwrite
-   * each other's balance. Name based lookups are resolved to the current town's UUID before the
-   * account is created instead, see {@link TownyHandler}.
-   */
+  // keep the id we got. matching by name made old copies and refounded towns load over each other
   public TownAccount(final UUID identifier, final String name) {
 
     super(identifier, name);
@@ -50,13 +44,6 @@ public class TownAccount extends NonPlayerAccount {
     PluginCore.log().debug("Town Account created with Name: " + name + " and UUID: " + identifier + ".");
   }
 
-  /**
-   * Finds the UUID of the town that currently exists in Towny with this account name.
-   *
-   * @param name The account name, e.g. "town-Constantinople".
-   *
-   * @return The town's UUID, or empty if no such town exists right now.
-   */
   public static Optional<UUID> currentTown(final String name) {
 
     try {
@@ -70,7 +57,7 @@ public class TownAccount extends NonPlayerAccount {
       return (town == null)? Optional.empty() : Optional.of(town.getUUID());
     } catch(final Throwable ignore) {
 
-      //Towny isn't enabled yet, or something went wrong enabling it.
+      // towny not loaded yet
       return Optional.empty();
     }
   }

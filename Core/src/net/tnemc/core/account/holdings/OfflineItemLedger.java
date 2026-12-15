@@ -31,20 +31,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 import java.util.UUID;
 
-/**
- * Keeps track of item currency changes made while a player is offline (taxes, offline payments,
- * etc).
- * <p>
- * Item balances live in the player's inventory and ender chest, so the stored wallet value is only
- * a snapshot. If the server stops uncleanly, that snapshot can be older than the inventory
- * Minecraft saved, and trusting it on join would recreate items the player had already spent. On
- * join the real items are used instead, and only the offline changes recorded here are applied.
- * <p>
- * Changes are written to disk as they happen so they survive a crash.
- *
- * @author ciel0beats
- * @since 0.1.5.3
- */
+// gold that changed while someone was offline (shop sales, taxes). on join we add it on top of what
+// they actually hold, trusting the saved wallet after a crash brought back gold they already spent
 public class OfflineItemLedger {
 
   private static final String FILE_NAME = "offline-item-changes.properties";
@@ -85,6 +73,7 @@ public class OfflineItemLedger {
     final File file = file();
     final File temp = new File(file.getParentFile(), FILE_NAME + ".tmp");
 
+    // write to tmp then move so a crash mid write cant leave a half file
     try {
       if(file.getParentFile() != null) {
         file.getParentFile().mkdirs();
@@ -103,11 +92,6 @@ public class OfflineItemLedger {
     }
   }
 
-  /**
-   * Records a change to an offline player's item holdings.
-   *
-   * @param change The amount the holdings changed by. Negative for removals.
-   */
   public static synchronized void record(final UUID player, final String region, final UUID currency, final Identifier handler, final BigDecimal change) {
 
     if(change == null || change.signum() == 0) return;
@@ -125,9 +109,6 @@ public class OfflineItemLedger {
     save();
   }
 
-  /**
-   * Returns the pending offline change for the specified holdings and clears it.
-   */
   public static synchronized BigDecimal take(final UUID player, final String region, final UUID currency, final Identifier handler) {
 
     load();

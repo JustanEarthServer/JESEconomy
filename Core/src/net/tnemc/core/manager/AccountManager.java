@@ -81,29 +81,14 @@ public class AccountManager {
   private final EnhancedHashMap<String, AccountStatus> statuses = new EnhancedHashMap<>();
   private final LinkedHashMap<Class<? extends SharedAccount>, Function<String, Boolean>> types = new LinkedHashMap<>();
 
-  /**
-   * Resolves account names to the UUID of whatever currently owns them, e.g. "town-Name" to the
-   * UUID of the Towny town that has that name right now.
-   */
+  // town-Name -> uuid of the town that has that name right now
   private final List<Function<String, Optional<UUID>>> nameResolvers = new ArrayList<>();
 
-  /**
-   * Adds a resolver used to map account names to the UUID of their current owner.
-   *
-   * @param resolver Returns the owner's UUID for a name, or empty if it doesn't handle the name.
-   */
   public void addNameResolver(final Function<String, Optional<UUID>> resolver) {
 
     nameResolvers.add(resolver);
   }
 
-  /**
-   * Resolves an account name to the UUID of its current owner using the registered resolvers.
-   *
-   * @param name The account name.
-   *
-   * @return The owner's UUID, or empty if no resolver handles the name.
-   */
   public Optional<UUID> resolveName(final String name) {
 
     if(name == null) return Optional.empty();
@@ -250,8 +235,7 @@ public class AccountManager {
       account = nonPlayerAccount.get();
     }
 
-    //Never replace an account that is already loaded. Overwriting it here used to silently swap a
-    //balance for whatever the new copy held.
+    // never replace a loaded account, it used to silently swap the balance for whatever the new copy had
     final Account existing = accounts.get(account.getIdentifier().toString());
     if(existing != null) {
 
@@ -298,8 +282,7 @@ public class AccountManager {
       uuid = UUID.fromString(identifier);
     } catch(final Exception ignore) {
 
-      //No UUID was passed (e.g. a plugin using an account name such as "town-Name"), so use the
-      //UUID of whatever currently owns that name, falling back to a random UUID.
+      // old vault passes town-Name instead of a uuid
       uuid = resolveName(name).orElseGet(UUID::randomUUID);
     }
 
@@ -415,8 +398,7 @@ public class AccountManager {
       return Optional.of(account);
     }
 
-    //Names owned by something that exists right now (e.g. a Towny town) always go to its current
-    //UUID. Otherwise an account left behind by a deleted town with the same name could be found.
+    // so a dead town with the same name never gets found here
     final Optional<UUID> owner = resolveName(identifier);
     if(owner.isPresent()) {
       return Optional.ofNullable(accounts.get(owner.get().toString()));

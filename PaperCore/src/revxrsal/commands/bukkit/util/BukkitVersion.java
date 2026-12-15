@@ -12,12 +12,10 @@ import java.util.regex.Pattern;
 import static revxrsal.commands.util.Classes.isClassPresent;
 import static revxrsal.commands.util.Preconditions.cannotInstantiate;
 
+// patched lamp copy, the original parser crashes on 26.x version strings
 /**
  * A utility for providing information about the server implementation
  * and version
- * <p>
- * Patched copy of Lamp 4.0.0-rc.12 (MIT) that overrides the bundled class when the jar is shaded.
- * The original parser crashes on the version format Paper uses since 26.1, e.g. "26.2.build.2633-stable".
  */
 public final class BukkitVersion {
 
