@@ -37,7 +37,7 @@ import net.tnemc.core.currency.format.impl.ShortenRule;
 import net.tnemc.core.currency.format.impl.SymbolRule;
 import net.tnemc.plugincore.PluginCore;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Optional;
